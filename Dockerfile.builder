@@ -26,7 +26,10 @@ ARG WASI_SDK_SHA256=0ba8b5bfaeb2adf3f29bab5841d76cf5318ab8e1642ea195f88baba1abd4
 ARG BINARYEN_VERSION=130
 ARG BINARYEN_SHA256=0a18362361ad05465118cd8eeb72edaeec89de6894bc283576ef4e07aa3babcc
 ARG TREE_SITTER_TAG=v0.25.10
-ARG WASM2GO_VERSION=v0.4.16
+ARG WASM2GO_VERSION=v0.4.21
+# TODO: bump past v0.4.21. v0.4.22's local memory caching makes the largest
+# grammars compile 2-3x slower on Go 1.27 and about 2x on Go 1.28. v0.4.23
+# fixes a loop miscompile that is harmless in the current output.
 
 # Build wasm2go and libc-gen as static binaries so the final image
 # doesn't need a Go toolchain.
@@ -119,7 +122,7 @@ RUN apt-get update \
 ARG WASI_SDK_VERSION=33.0
 ARG BINARYEN_VERSION=130
 ARG TREE_SITTER_TAG=v0.25.10
-ARG WASM2GO_VERSION=v0.4.16
+ARG WASM2GO_VERSION=v0.4.21
 ARG GRAMMAR_NAME
 ARG GRAMMAR_DIR
 ARG GRAMMAR_SRC_SUBDIR=""
