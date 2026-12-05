@@ -12,7 +12,7 @@ package bonsairuby
 // InitialPages is the wasm module's declared initial linear-memory size,
 // in 64 KiB WebAssembly pages. Memory passed to New must already be sized
 // to at least InitialPages * 65536 bytes before the call.
-const InitialPages = 33
+const InitialPages = 32
 
 // GrammarVersion is the upstream grammar ref (tag or branch) this
 // module's parser was generated from. The exact commit is in the
