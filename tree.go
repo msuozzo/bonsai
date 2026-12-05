@@ -14,17 +14,17 @@ type Point struct {
 // and the Go GC owns every Node.
 type Node struct {
 	Kind       string // grammar node kind, e.g. "function_definition"
-	Named      bool
 	Field      string // field name in parent ("" if unnamed slot)
-	IsError    bool   // this node is the ERROR sentinel
-	IsMissing  bool   // this node was inserted to recover from a parse error
-	hasError   bool   // any descendant (or self) is an error
+	Parent     *Node  // nil at root
+	Children   []*Node
 	StartByte  uint32
 	EndByte    uint32
 	StartPoint Point
 	EndPoint   Point
-	Parent     *Node // nil at root
-	Children   []*Node
+	Named      bool
+	IsError    bool // this node is the ERROR sentinel
+	IsMissing  bool // this node was inserted to recover from a parse error
+	hasError   bool // any descendant (or self) is an error
 }
 
 // HasError reports whether the subtree rooted at n contains any error or
