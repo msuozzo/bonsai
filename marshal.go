@@ -43,36 +43,3 @@ func (p *Parser) free(ptr int32) {
 		p.mod.Xfree(ptr)
 	}
 }
-
-// scratch holds preallocated linear-memory slots for the by-value structs
-// the C ABI returns via a caller-provided result pointer (sret).
-//
-//	node:   24 B (TSNode)
-//	point:   8 B (TSPoint)
-//	cursor: 32 B (TSTreeCursor, actual struct is ~20 B, over-allocate)
-type scratch struct {
-	node   int32
-	point  int32
-	cursor int32
-}
-
-func (p *Parser) newScratch() scratch {
-	return scratch{
-		node:   p.alloc(24),
-		point:  p.alloc(8),
-		cursor: p.alloc(32),
-	}
-}
-
-func (p *Parser) freeScratch(s scratch) {
-	p.free(s.node)
-	p.free(s.point)
-	p.free(s.cursor)
-}
-
-func (p *Parser) readPoint(ptr int32) Point {
-	return Point{
-		Row: p.read32(ptr),
-		Col: p.read32(ptr + 4),
-	}
-}

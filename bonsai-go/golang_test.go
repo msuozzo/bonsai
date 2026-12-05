@@ -143,3 +143,35 @@ func TestReuseAcrossFiles(t *testing.T) {
 		}
 	}
 }
+
+func TestErrorNodes(t *testing.T) {
+	p := bonsaigo.NewParser()
+	root, err := p.Parse([]byte("package p\n\nfunc f() { x := (1 }\n\nfunc g() { ] }\n"))
+	if err != nil {
+		t.Fatalf("Parse: %v", err)
+	}
+	if !root.HasError() {
+		t.Fatal("HasError() = false, want true")
+	}
+	var sawError, sawMissing bool
+	for n := range root.Walk() {
+		if n.IsError {
+			sawError = true
+			if n.Kind != "ERROR" {
+				t.Errorf("error node kind = %q, want %q", n.Kind, "ERROR")
+			}
+		}
+		if n.IsMissing {
+			sawMissing = true
+			if n.Kind != ")" {
+				t.Errorf("missing node kind = %q, want %q", n.Kind, ")")
+			}
+		}
+	}
+	if !sawError {
+		t.Error("no ERROR node found")
+	}
+	if !sawMissing {
+		t.Error("no missing node found")
+	}
+}

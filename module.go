@@ -16,28 +16,11 @@ type Module interface {
 	Xfree(int32)
 
 	Xts_parser_new() int32
-	Xts_parser_delete(int32)
 	Xts_parser_set_language(parser, language int32) int32
-	Xts_parser_parse_string(parser, oldTree, src, length int32) int32
+	Xbonsai_parse_and_dump(parser, src, length, outCount int32) int32
 
-	Xts_tree_delete(int32)
-	Xts_tree_root_node(sret, tree int32)
-
-	Xts_node_type(sret int32) int32
-	Xts_node_start_byte(sret int32) int32
-	Xts_node_end_byte(sret int32) int32
-	Xts_node_is_named(sret int32) int32
-	Xts_node_is_error(sret int32) int32
-	Xts_node_is_missing(sret int32) int32
-	Xts_node_has_error(sret int32) int32
-	Xts_node_start_point(sret, node int32)
-	Xts_node_end_point(sret, node int32)
-
-	Xts_tree_cursor_new(sret, node int32)
-	Xts_tree_cursor_delete(cursor int32)
-	Xts_tree_cursor_current_node(sret, cursor int32)
-	Xts_tree_cursor_current_field_name(cursor int32) int32
-	Xts_tree_cursor_goto_first_child(cursor int32) int32
-	Xts_tree_cursor_goto_next_sibling(cursor int32) int32
-	Xts_tree_cursor_goto_parent(cursor int32) int32
+	Xts_language_symbol_count(lang int32) int32
+	Xts_language_symbol_name(lang, sym int32) int32
+	Xts_language_field_count(lang int32) int32
+	Xts_language_field_name_for_id(lang, field int32) int32
 }
