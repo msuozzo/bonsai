@@ -1,6 +1,19 @@
 package bonsai
 
-import "errors"
+import (
+	"encoding/binary"
+	"errors"
+)
+
+const (
+	recSize = 36
+
+	flagNamed     = 1 << 0
+	flagIsMissing = 1 << 1
+	flagHasError  = 1 << 2
+
+	symError = 0xffff
+)
 
 // ErrParseFailed is returned by Parse when tree-sitter rejects the input
 // outright (returns a NULL tree pointer). The grammar is permissive enough
@@ -16,10 +29,13 @@ var ErrParseFailed = errors.New("bonsai: parse failed")
 // Grammar-specific construction lives in each grammar's package
 // (e.g. bonsai-python.NewParser).
 type Parser struct {
-	mod    Module
-	mem    *Memory
-	ts     int32 // TSParser*
-	inject injectFn
+	mod      Module
+	mem      *Memory
+	ts       int32 // TSParser*
+	countPtr int32 // reusable 4-byte out-param in linear memory
+	inject   injectFn
+	kinds    []string
+	fields   []string
 }
 
 // NewFromModule wires up a parser around an already-instantiated wasm
@@ -33,6 +49,15 @@ func NewFromModule(mod Module, mem *Memory, langPtr int32) *Parser {
 	p.ts = p.mod.Xts_parser_new()
 	if p.mod.Xts_parser_set_language(p.ts, langPtr) == 0 {
 		panic("bonsai: language/ABI mismatch with compiled core")
+	}
+	p.countPtr = p.alloc(4)
+	p.kinds = make([]string, p.mod.Xts_language_symbol_count(langPtr))
+	for i := range p.kinds {
+		p.kinds[i] = p.readCStr(p.mod.Xts_language_symbol_name(langPtr, int32(i)))
+	}
+	p.fields = make([]string, p.mod.Xts_language_field_count(langPtr)+1)
+	for i := 1; i < len(p.fields); i++ {
+		p.fields[i] = p.readCStr(p.mod.Xts_language_field_name_for_id(langPtr, int32(i)))
 	}
 	return p
 }
@@ -57,54 +82,75 @@ func (p *Parser) parsePlain(src []byte) (*Node, error) {
 	srcPtr := p.alloc(int32(len(src)))
 	p.writeBytes(srcPtr, src)
 
-	tree := p.mod.Xts_parser_parse_string(p.ts, 0, srcPtr, int32(len(src)))
+	bufPtr := p.mod.Xbonsai_parse_and_dump(p.ts, srcPtr, int32(len(src)), p.countPtr)
 	p.free(srcPtr)
-	if tree == 0 {
+	if bufPtr == 0 {
 		return nil, ErrParseFailed
 	}
-	defer p.mod.Xts_tree_delete(tree)
 
-	s := p.newScratch()
-	defer p.freeScratch(s)
-
-	p.mod.Xts_tree_root_node(s.node, tree)
-	p.mod.Xts_tree_cursor_new(s.cursor, s.node)
-	defer p.mod.Xts_tree_cursor_delete(s.cursor)
-
-	return p.build(s), nil
-}
-
-// build materializes the cursor's current node and recurses into its
-// children. It reads everything it needs from scratch BEFORE descending so
-// that nested calls overwriting scratch can't corrupt a parent in progress.
-func (p *Parser) build(s scratch) *Node {
-	p.mod.Xts_tree_cursor_current_node(s.node, s.cursor)
-
-	n := &Node{
-		Kind:      p.readCStr(p.mod.Xts_node_type(s.node)),
-		Named:     p.mod.Xts_node_is_named(s.node) != 0,
-		Field:     p.readCStr(p.mod.Xts_tree_cursor_current_field_name(s.cursor)),
-		IsError:   p.mod.Xts_node_is_error(s.node) != 0,
-		IsMissing: p.mod.Xts_node_is_missing(s.node) != 0,
-		hasError:  p.mod.Xts_node_has_error(s.node) != 0,
-		StartByte: uint32(p.mod.Xts_node_start_byte(s.node)),
-		EndByte:   uint32(p.mod.Xts_node_end_byte(s.node)),
+	n := int(p.read32(p.countPtr))
+	if n == 0 {
+		return nil, ErrParseFailed
 	}
-	p.mod.Xts_node_start_point(s.point, s.node)
-	n.StartPoint = p.readPoint(s.point)
-	p.mod.Xts_node_end_point(s.point, s.node)
-	n.EndPoint = p.readPoint(s.point)
 
-	if p.mod.Xts_tree_cursor_goto_first_child(s.cursor) != 0 {
-		for {
-			c := p.build(s)
-			c.Parent = n
-			n.Children = append(n.Children, c)
-			if p.mod.Xts_tree_cursor_goto_next_sibling(s.cursor) == 0 {
-				break
-			}
+	start := int(uint32(bufPtr))
+	raw := p.buf()[start : start+n*recSize]
+	nodes := make([]Node, n)
+	var kids []*Node
+	if n > 1 {
+		kids = make([]*Node, n-1)
+	}
+	var kidOff uint32
+
+	for i := range n {
+		rec := raw[:recSize]
+		raw = raw[recSize:]
+		sym := binary.LittleEndian.Uint16(rec[0:2])
+		fieldID := binary.LittleEndian.Uint16(rec[2:4])
+		flagsKids := binary.LittleEndian.Uint32(rec[4:8])
+		var kind string
+		if sym == symError {
+			kind = "ERROR"
+		} else if int(sym) < len(p.kinds) {
+			kind = p.kinds[sym]
 		}
-		p.mod.Xts_tree_cursor_goto_parent(s.cursor)
+		var field string
+		if int(fieldID) < len(p.fields) {
+			field = p.fields[fieldID]
+		}
+		var ch []*Node
+		if c := flagsKids >> 3; c > 0 {
+			ch = kids[kidOff : kidOff : kidOff+c]
+			kidOff += c
+		}
+		var parent *Node
+		if parentIdx := int32(binary.LittleEndian.Uint32(rec[32:36])); parentIdx >= 0 {
+			parent = &nodes[parentIdx]
+		}
+		nodes[i] = Node{
+			Kind:      kind,
+			Field:     field,
+			Parent:    parent,
+			Children:  ch,
+			StartByte: binary.LittleEndian.Uint32(rec[8:12]),
+			EndByte:   binary.LittleEndian.Uint32(rec[12:16]),
+			StartPoint: Point{
+				Row: binary.LittleEndian.Uint32(rec[16:20]),
+				Col: binary.LittleEndian.Uint32(rec[20:24]),
+			},
+			EndPoint: Point{
+				Row: binary.LittleEndian.Uint32(rec[24:28]),
+				Col: binary.LittleEndian.Uint32(rec[28:32]),
+			},
+			Named:     flagsKids&flagNamed != 0,
+			IsError:   sym == symError,
+			IsMissing: flagsKids&flagIsMissing != 0,
+			hasError:  flagsKids&flagHasError != 0,
+		}
+		if parent != nil {
+			parent.Children = append(parent.Children, &nodes[i])
+		}
 	}
-	return n
+
+	return &nodes[0], nil
 }
