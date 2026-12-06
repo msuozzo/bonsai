@@ -13,7 +13,7 @@ import _ "embed"
 var LicenseTreeSitter string
 
 // LicenseGrammar is the license of the grammar
-// (https://github.com/tree-sitter-grammars/tree-sitter-markdown.git @ v0.5.3)
+// (https://github.com/tree-sitter-grammars/tree-sitter-markdown.git @ v0.5.4)
 // whose compiled form this package embeds.
 //
 //go:embed LICENSE.grammar
