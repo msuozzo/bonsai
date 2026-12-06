@@ -11,6 +11,7 @@
 #include "./lexer.c"
 #include "./node.c"
 #include "./parser.c"
+#include "./point.c"
 #include "./stack.c"
 #include "./subtree.c"
 #include "./tree.c"

@@ -7,7 +7,7 @@ package bonsairuby
 import _ "embed"
 
 // LicenseTreeSitter is the license of the tree-sitter runtime
-// (v0.25.10) whose compiled form this package embeds.
+// (v0.27.2) whose compiled form this package embeds.
 //
 //go:embed LICENSE.tree-sitter
 var LicenseTreeSitter string
