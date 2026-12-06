@@ -2,7 +2,7 @@
 //
 // Inputs (baked into image):
 //   tree-sitter            v0.27.2  (commit 3fb7be49145acfb07e33b61ed5689e2b6771b2e9)
-//   tree-sitter-markdown   v0.5.3  (commit f969cd3ae3f9fbd4e43205431d0ae286014c05b5)
+//   tree-sitter-markdown   v0.5.4  (commit 41ff24a6c775492c543b09228aeb98d1cd2b3a0f)
 //
 // Grammar source:     https://github.com/tree-sitter-grammars/tree-sitter-markdown.git
 // Toolchain versions: see image labels (docker inspect).
@@ -17,7 +17,7 @@ const InitialPages = 5
 // GrammarVersion is the upstream grammar ref (tag or branch) this
 // module's parser was generated from. The exact commit is in the
 // header above.
-const GrammarVersion = "v0.5.3"
+const GrammarVersion = "v0.5.4"
 
 // TreeSitterVersion is the tree-sitter runtime ref whose compiled
 // form this module embeds.
