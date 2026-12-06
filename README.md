@@ -40,23 +40,23 @@ Instantiation is the expensive part.
 
 | module              | grammar                                                                                               | pinned  | module zip | binary cost¹ |
 | ------------------- | ----------------------------------------------------------------------------------------------------- | ------- | ---------: | -----------: |
-| `bonsai-bash`       | [tree-sitter-bash](https://github.com/tree-sitter/tree-sitter-bash)                                   | v0.25.1 |     400 KB |      +2.6 MB |
-| `bonsai-c`          | [tree-sitter-c](https://github.com/tree-sitter/tree-sitter-c)                                         | v0.24.2 |     200 KB |      +1.4 MB |
-| `bonsai-dockerfile` | [tree-sitter-dockerfile](https://github.com/camdencheek/tree-sitter-dockerfile)                       | v0.2.0  |     120 KB |      +0.6 MB |
-| `bonsai-go`         | [tree-sitter-go](https://github.com/tree-sitter/tree-sitter-go)                                       | v0.25.0 |     140 KB |      +0.7 MB |
-| `bonsai-gotemplate` | [tree-sitter-go-template](https://github.com/ngalaiko/tree-sitter-go-template)                        | master  |     110 KB |      +0.5 MB |
-| `bonsai-groovy`     | [tree-sitter-groovy](https://github.com/murtaza64/tree-sitter-groovy)                                 | initial |     230 KB |      +1.7 MB |
-| `bonsai-java`       | [tree-sitter-java](https://github.com/tree-sitter/tree-sitter-java)                                   | v0.23.5 |     150 KB |      +0.9 MB |
-| `bonsai-javascript` | [tree-sitter-javascript](https://github.com/tree-sitter/tree-sitter-javascript)                       | v0.25.0 |     150 KB |      +0.9 MB |
-| `bonsai-kotlin`     | [tree-sitter-kotlin](https://github.com/tree-sitter-grammars/tree-sitter-kotlin)                      | v1.1.0  |     500 KB |      +4.6 MB |
-| `bonsai-markdown`   | [tree-sitter-markdown](https://github.com/tree-sitter-grammars/tree-sitter-markdown) (block + inline) | v0.5.3  |     410 KB |      +2.7 MB |
-| `bonsai-python`     | [tree-sitter-python](https://github.com/tree-sitter/tree-sitter-python)                               | v0.25.0 |     170 KB |      +1.0 MB |
-| `bonsai-ruby`       | [tree-sitter-ruby](https://github.com/tree-sitter/tree-sitter-ruby)                                   | v0.23.1 |     310 KB |      +2.9 MB |
-| `bonsai-rust`       | [tree-sitter-rust](https://github.com/tree-sitter/tree-sitter-rust)                                   | v0.24.2 |     220 KB |      +1.6 MB |
-| `bonsai-terraform`  | [tree-sitter-hcl](https://github.com/tree-sitter-grammars/tree-sitter-hcl) (terraform dialect)        | v1.2.0  |     120 KB |      +0.6 MB |
-| `bonsai-tsx`        | [tree-sitter-typescript](https://github.com/tree-sitter/tree-sitter-typescript) (tsx dialect)         | v0.23.2 |     250 KB |      +2.0 MB |
-| `bonsai-typescript` | [tree-sitter-typescript](https://github.com/tree-sitter/tree-sitter-typescript) (typescript dialect)  | v0.23.2 |     240 KB |      +1.9 MB |
-| `bonsai-yaml`       | [tree-sitter-yaml](https://github.com/tree-sitter-grammars/tree-sitter-yaml)                          | v0.7.2  |     140 KB |      +0.8 MB |
+| `bonsai-bash`       | [tree-sitter-bash](https://github.com/tree-sitter/tree-sitter-bash)                                   | v0.25.1 |     430 KB |      +2.7 MB |
+| `bonsai-c`          | [tree-sitter-c](https://github.com/tree-sitter/tree-sitter-c)                                         | v0.24.2 |     230 KB |      +1.5 MB |
+| `bonsai-dockerfile` | [tree-sitter-dockerfile](https://github.com/camdencheek/tree-sitter-dockerfile)                       | v0.2.0  |     140 KB |      +0.7 MB |
+| `bonsai-go`         | [tree-sitter-go](https://github.com/tree-sitter/tree-sitter-go)                                       | v0.25.0 |     170 KB |      +0.8 MB |
+| `bonsai-gotemplate` | [tree-sitter-go-template](https://github.com/ngalaiko/tree-sitter-go-template)                        | master  |     170 KB |      +0.8 MB |
+| `bonsai-groovy`     | [tree-sitter-groovy](https://github.com/murtaza64/tree-sitter-groovy)                                 | initial |     260 KB |      +1.8 MB |
+| `bonsai-java`       | [tree-sitter-java](https://github.com/tree-sitter/tree-sitter-java)                                   | v0.23.5 |     180 KB |      +1.0 MB |
+| `bonsai-javascript` | [tree-sitter-javascript](https://github.com/tree-sitter/tree-sitter-javascript)                       | v0.25.0 |     190 KB |      +1.1 MB |
+| `bonsai-kotlin`     | [tree-sitter-kotlin](https://github.com/tree-sitter-grammars/tree-sitter-kotlin)                      | v1.1.0  |     530 KB |      +4.7 MB |
+| `bonsai-markdown`   | [tree-sitter-markdown](https://github.com/tree-sitter-grammars/tree-sitter-markdown) (block + inline) | v0.5.4  |     480 KB |      +3.0 MB |
+| `bonsai-python`     | [tree-sitter-python](https://github.com/tree-sitter/tree-sitter-python)                               | v0.25.0 |     200 KB |      +1.1 MB |
+| `bonsai-ruby`       | [tree-sitter-ruby](https://github.com/tree-sitter/tree-sitter-ruby)                                   | v0.23.1 |     340 KB |      +3.0 MB |
+| `bonsai-rust`       | [tree-sitter-rust](https://github.com/tree-sitter/tree-sitter-rust)                                   | v0.24.2 |     260 KB |      +1.8 MB |
+| `bonsai-terraform`  | [tree-sitter-hcl](https://github.com/tree-sitter-grammars/tree-sitter-hcl) (terraform dialect)        | v1.2.0  |     160 KB |      +0.7 MB |
+| `bonsai-tsx`        | [tree-sitter-typescript](https://github.com/tree-sitter/tree-sitter-typescript) (tsx dialect)         | v0.23.2 |     290 KB |      +2.2 MB |
+| `bonsai-typescript` | [tree-sitter-typescript](https://github.com/tree-sitter/tree-sitter-typescript) (typescript dialect)  | v0.23.2 |     280 KB |      +2.1 MB |
+| `bonsai-yaml`       | [tree-sitter-yaml](https://github.com/tree-sitter-grammars/tree-sitter-yaml)                          | v0.7.2  |     170 KB |      +0.9 MB |
 
 ¹ stripped-binary delta (`-trimpath -ldflags='-s -w'`, darwin/arm64, Go
 1.27) over a 1.6 mb baseline that imports no grammar module. module zip
@@ -68,12 +68,13 @@ roughly half.
 ## Performance
 
 Against tree-sitter's C library through the official cgo binding
-([go-tree-sitter](https://github.com/tree-sitter/go-tree-sitter)), bonsai
-performs comparably on heavier workloads that read most of the parsed tree,
-like syntax highlighting. Lighter work like pure syntax checking favors cgo,
-because bonsai always builds the tree as Go objects, but for typical input
-files the difference is a fraction of a millisecond. Example workloads live
-in [`bench/`](bench).
+([go-tree-sitter](https://github.com/tree-sitter/go-tree-sitter)), bonsai is
+faster on workloads that walk most of the parsed tree, like AST export or
+syntax highlighting, because reading Go struct fields avoids per-node cgo
+calls. Lighter work like pure syntax checking still favors cgo, since bonsai
+always materializes the tree up front, though for typical input files the
+difference is a fraction of a millisecond. Example workloads live in
+[`bench/`](bench).
 
 ## Versioning
 
