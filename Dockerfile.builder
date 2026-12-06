@@ -212,7 +212,7 @@ fi
 # ("exceeded max scope depth", breaking vet and go test). wasm2go's
 # br_table->switch pass (ncruces/wasm2go#42) collapses them, which is
 # why WASM2GO_VERSION must be a version that contains it (>= v0.4.11).
-clang --target=wasm32 -ffreestanding -nostdlib -std=c11 -g0 -Oz \
+clang --target=wasm32 -ffreestanding -nostdlib -std=c11 -g0 -O3 \
   -DNDEBUG -D__wasi__ \
   -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \
   -include "$INPUTS/shim.h" \
