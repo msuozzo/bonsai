@@ -5,6 +5,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <stdbool.h>
+#include <stdarg.h>
 
 #include "tree_sitter/api.h"
 #include "wasm_store.h"
@@ -35,11 +36,17 @@ long clock(void) { return 0; }
  * Trivial stubs. wasm-opt and the linker eliminate the call sites. */
 int fputs(const char *s, FILE *f) { (void)s; (void)f; return 0; }
 FILE *fdopen(int fd, const char *mode) { (void)fd; (void)mode; return NULL; }
+int fputc(int c, FILE *f) { (void)c; (void)f; return 0; }
+int vfprintf(FILE *f, const char *fmt, va_list ap) { (void)f; (void)fmt; (void)ap; return 0; }
+int vsnprintf(char *b, size_t n, const char *fmt, va_list ap) { (void)b; (void)n; (void)fmt; (void)ap; return 0; }
 
 /* tree-sitter wasm_store API: only invoked when language->is_wasm is true.
  * Each grammar is linked natively into its module (the module exports its
  * own tree_sitter_<lang> symbol), so is_wasm is always false. Stubs satisfy
  * the linker. */
+bool ts_language_is_wasm(const TSLanguage *self) { (void)self; return false; }
+void ts_wasm_store_delete(TSWasmStore *self) { (void)self; }
+
 bool ts_wasm_store_start(TSWasmStore *self, TSLexer *lexer, const TSLanguage *language) {
 	(void)self; (void)lexer; (void)language;
 	return false;

@@ -11,26 +11,10 @@ type MemoryAPI = interface {
 }
 
 // HostEnv satisfies the Xenv interface that every tree-sitter wasm
-// module imports. Across grammars these imports are identical (memory
-// plus a few stubs we never reach at runtime) so one HostEnv works
-// for every grammar without per-grammar wrappers.
+// module imports, providing host-backed linear memory.
 type HostEnv struct {
 	Mem *Memory
 }
 
 // Xmemory returns the host-backed linear memory to the wasm module.
 func (h *HostEnv) Xmemory() MemoryAPI { return h.Mem }
-
-// Xts_language_is_wasm: every grammar is statically linked into its wasm
-// module, not loaded from a runtime .wasm via wasm_store. Always false.
-func (*HostEnv) Xts_language_is_wasm(int32) int32 { return 0 }
-
-// Xts_wasm_store_delete: unreachable, never called when is_wasm is false.
-func (*HostEnv) Xts_wasm_store_delete(int32) {}
-
-// Stdio stubs. tree-sitter's parser.c references these from debug-only
-// branches we never trigger (no dot_graph_file is set from our exported
-// API). Returning 0 satisfies the import.
-func (*HostEnv) Xfputc(int32, int32) int32                   { return 0 }
-func (*HostEnv) Xvfprintf(int32, int32, int32) int32         { return 0 }
-func (*HostEnv) Xvsnprintf(int32, int32, int32, int32) int32 { return 0 }
