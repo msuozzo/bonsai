@@ -212,7 +212,7 @@ fi
 # ("exceeded max scope depth", breaking vet and go test). wasm2go's
 # br_table->switch pass (ncruces/wasm2go#42) collapses them, which is
 # why WASM2GO_VERSION must be a version that contains it (>= v0.4.11).
-clang --target=wasm32 -ffreestanding -nostdlib -std=c11 -g0 -O3 \
+clang --target=wasm32 -ffreestanding -nostdlib -std=c11 -g0 -O3 -flto \
   -DNDEBUG -D__wasi__ \
   -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \
   -include "$INPUTS/shim.h" \
@@ -227,7 +227,7 @@ clang --target=wasm32 -ffreestanding -nostdlib -std=c11 -g0 -O3 \
   -mreference-types -mbulk-memory \
   -mextended-const -mtail-call \
   -Wl,--stack-first \
-  -Wl,--export-table \
+  -Wl,--lto-O3 \
   -Wl,--import-memory \
   -Wl,--import-undefined \
   "${EXPORTS[@]}"
@@ -235,7 +235,7 @@ clang --target=wasm32 -ffreestanding -nostdlib -std=c11 -g0 -O3 \
 # Optimize. Read the linked module, write back to the same path.
 mv "$WORK/$WASM_PACKAGE.wasm" "$WORK/$WASM_PACKAGE.linked"
 wasm-opt -g "$WORK/$WASM_PACKAGE.linked" -o "$WORK/$WASM_PACKAGE.wasm" \
-  --low-memory-unused --converge -O4 \
+  --low-memory-unused --gufa --converge -O4 \
   --enable-mutable-globals --enable-multivalue \
   --enable-nontrapping-float-to-int --enable-sign-ext \
   --enable-reference-types --enable-bulk-memory \
